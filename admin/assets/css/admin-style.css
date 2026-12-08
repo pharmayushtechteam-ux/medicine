@@ -1,0 +1,324 @@
+/* admin/assets/css/admin-style.css */
+/* Premium Admin Dashboard styling for Medicine Courier Pro */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Montserrat:wght@500;600;700;800&display=swap');
+
+:root {
+  --admin-sidebar-bg: #0f172a;
+  --admin-sidebar-hover: #1e293b;
+  --admin-sidebar-active: #009eb8;
+  --admin-bg: #f8fafc;
+  --admin-card-bg: #ffffff;
+  --admin-text-dark: #334155;
+  --admin-text-light: #94a3b8;
+  --admin-border: #cbd5e1;
+  --primary: #009eb8;
+  --secondary: #0f4c81;
+  
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+  --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.05), 0 2px 4px -1px rgba(0,0,0,0.03);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.02);
+}
+
+body {
+  font-family: 'Inter', sans-serif;
+  background-color: var(--admin-bg);
+  color: var(--admin-text-dark);
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+}
+
+/* Dashboard Layout */
+.admin-wrapper {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* Sidebar styling */
+.admin-sidebar {
+  width: 260px;
+  background-color: var(--admin-sidebar-bg);
+  color: #ffffff;
+  flex-shrink: 0;
+  transition: all 0.3s;
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  z-index: 100;
+}
+.sidebar-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.sidebar-logo {
+  height: 36px;
+  max-width: 100%;
+}
+.sidebar-menu {
+  list-style: none;
+  padding: 15px 0;
+  margin: 0;
+  flex-grow: 1;
+  overflow-y: auto;
+}
+.sidebar-menu li {
+  margin: 4px 15px;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  padding: 12px 16px;
+  color: rgba(255,255,255,0.7);
+  text-decoration: none;
+  border-radius: var(--radius-sm);
+  font-weight: 500;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+.sidebar-link i {
+  width: 24px;
+  font-size: 16px;
+  margin-right: 8px;
+  transition: all 0.2s;
+}
+.sidebar-link:hover {
+  background-color: var(--admin-sidebar-hover);
+  color: #ffffff;
+}
+.sidebar-link.active {
+  background-color: var(--admin-sidebar-active);
+  color: #ffffff;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(26, 188, 156, 0.25);
+}
+.sidebar-link.active i {
+  color: #ffffff;
+}
+.sidebar-footer {
+  padding: 15px 24px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  font-size: 13px;
+  color: rgba(255,255,255,0.5);
+}
+
+/* Main Content Area */
+.admin-main {
+  flex-grow: 1;
+  margin-left: 260px; /* sidebar width offset */
+  display: flex;
+  flex-direction: column;
+  min-width: 0; /* fixes flex shrink child bugs */
+}
+
+/* Top bar Header */
+.admin-header {
+  background-color: #ffffff;
+  border-bottom: 1px solid var(--admin-border);
+  height: 70px;
+  padding: 0 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 90;
+}
+.user-menu {
+  display: flex;
+  align-items: center;
+}
+.user-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-right: 10px;
+}
+.user-name {
+  font-weight: 600;
+  font-size: 14px;
+}
+.user-role {
+  font-size: 11px;
+  color: var(--admin-text-light);
+  display: block;
+}
+
+/* Page content space */
+.admin-content {
+  padding: 30px;
+  flex-grow: 1;
+}
+
+.page-title-box {
+  margin-bottom: 30px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.page-title {
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 700;
+  font-size: 24px;
+  margin: 0;
+}
+
+/* Cards & Counters */
+.card-counter {
+  background-color: var(--admin-card-bg);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 24px;
+  border: 1px solid rgba(0,0,0,0.04);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 100%;
+  transition: transform 0.2s;
+}
+.card-counter:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+.counter-value {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+.counter-label {
+  font-size: 13px;
+  color: var(--admin-text-light);
+  font-weight: 600;
+  text-uppercase: uppercase;
+}
+.counter-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+.counter-icon.primary { background-color: rgba(26, 188, 156, 0.1); color: var(--primary); }
+.counter-icon.secondary { background-color: rgba(59, 130, 246, 0.1); color: var(--secondary); }
+.counter-icon.warning { background-color: rgba(245, 158, 11, 0.1); color: #f59e0b; }
+.counter-icon.danger { background-color: rgba(239, 68, 68, 0.1); color: #ef4444; }
+
+/* Table styles */
+.table-responsive-custom {
+  background-color: var(--admin-card-bg);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  border: 1px solid rgba(0,0,0,0.04);
+  margin-bottom: 30px;
+}
+.table-admin {
+  width: 100%;
+  margin-bottom: 0;
+  vertical-align: middle;
+}
+.table-admin th {
+  background-color: #f8fafc;
+  color: var(--admin-text-dark);
+  font-weight: 600;
+  font-size: 13px;
+  text-transform: uppercase;
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--admin-border);
+}
+.table-admin td {
+  padding: 16px 24px;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+  font-size: 14px;
+}
+.table-admin tr:last-child td {
+  border-bottom: none;
+}
+
+/* Custom form card */
+.card-form {
+  background-color: var(--admin-card-bg);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  padding: 30px;
+  border: 1px solid rgba(0,0,0,0.04);
+}
+
+/* Media Library Cards */
+.media-card {
+  position: relative;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--admin-border);
+  height: 150px;
+  background-color: #f1f5f9;
+}
+.media-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.media-card-hover {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 5;
+}
+.media-card:hover .media-card-hover {
+  opacity: 1;
+}
+
+/* Action button styles */
+.btn-action {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  border: none;
+  transition: all 0.2s;
+}
+.btn-action.edit { background-color: rgba(59, 130, 246, 0.1); color: var(--secondary); }
+.btn-action.edit:hover { background-color: var(--secondary); color: #ffffff; }
+.btn-action.delete { background-color: rgba(239, 68, 68, 0.1); color: #ef4444; }
+.btn-action.delete:hover { background-color: #ef4444; color: #ffffff; }
+.btn-action.view { background-color: rgba(16, 185, 129, 0.1); color: #10b981; }
+.btn-action.view:hover { background-color: #10b981; color: #ffffff; }
+
+/* Timeline Logger (Admin panel timeline creator) */
+.timeline-logger-list {
+  max-height: 300px;
+  overflow-y: auto;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-sm);
+  padding: 15px;
+  background-color: #f8fafc;
+}
+.timeline-log-row {
+  padding: 10px;
+  border-bottom: 1px solid var(--admin-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.timeline-log-row:last-child {
+  border-bottom: none;
+}

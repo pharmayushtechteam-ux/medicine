@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Medicine Courier Pro - Cloud Storage security rules
+// Paste into: Firebase console > Storage > Rules > Publish
+// (or deploy with: firebase deploy --only storage)
+// Note: Firebase Storage buckets (*.firebasestorage.app) require the Blaze plan.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function userDocPath() {
+      return /databases/(default)/documents/users/$(request.auth.uid);
+    }
+
+    function isAdmin() {
+      return request.auth != null
+        && firestore.exists(userDocPath())
+        && firestore.get(userDocPath()).data.status == 'active'
+        && firestore.get(userDocPath()).data.role in ['Super Admin', 'Admin'];
+    }
+
+    // Customers can upload a prescription (image or PDF, max 10 MB) but cannot read,
+    // list, or overwrite anything. Only active admins can view or delete prescriptions.
+    match /prescriptions/{fileName} {
+      allow create: if fileName.size() <= 160
+        && request.resource.size > 0
+        && request.resource.size < 10 * 1024 * 1024
+        && (request.resource.contentType.matches('image/(jpeg|png|webp|heic|heif)')
+            || request.resource.contentType == 'application/pdf');
+      allow read, delete: if isAdmin();
+    }
+
+    // Website images uploaded from the admin panel (blogs, logos, banners)
+    match /public/{allPaths=**} {
+      allow read: if true;
+      allow write: if isAdmin()
+        && (request.resource == null
+            || (request.resource.size < 5 * 1024 * 1024
+                && request.resource.contentType.matches('image/(jpeg|png|webp|gif|svg\\+xml)')));
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

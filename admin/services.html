@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Service Manager - Medicine Courier Pro</title>
+  
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+  <link href="assets/css/admin-style.css?v=2.5" rel="stylesheet">
+</head>
+<body>
+
+  <div class="admin-wrapper">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="dashboard.html" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+        <li><a href="enquiries.html" class="sidebar-link"><i class="fa-solid fa-circle-question"></i> Enquiries</a></li>
+        <li><a href="tracking.html" class="sidebar-link"><i class="fa-solid fa-route"></i> Shipment Tracking</a></li>
+        <li><a href="blogs.html" class="sidebar-link"><i class="fa-solid fa-file-pen"></i> Blog Manager</a></li>
+        <li><a href="countries.html" class="sidebar-link"><i class="fa-solid fa-earth-americas"></i> Countries Manager</a></li>
+        <li><a href="services.html" class="sidebar-link"><i class="fa-solid fa-briefcase-medical"></i> Service Manager</a></li>
+        <li><a href="faq.html" class="sidebar-link"><i class="fa-solid fa-list-check"></i> FAQ Manager</a></li>
+        <li><a href="settings.html" class="sidebar-link"><i class="fa-solid fa-sliders"></i> Settings</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link action-logout text-danger"><i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div><span class="text-muted small fw-bold">CATALOG OPERATIONS</span></div>
+        <div class="user-menu">
+          <img src="../assets/images/favicon.png" alt="Avatar" class="user-avatar">
+          <div>
+            <span class="user-name">...</span>
+            <span class="user-role">...</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <div class="page-title-box">
+          <h2 class="page-title">Courier Services Catalogue</h2>
+          <div>
+            <button class="btn btn-premium" id="btn-create-service"><i class="fa-solid fa-plus me-2"></i> Add Service</button>
+          </div>
+        </div>
+
+        <!-- Table Grid -->
+        <div class="table-responsive-custom">
+          <table class="table table-admin">
+            <thead>
+              <tr>
+                <th>Icon</th>
+                <th>Service Title</th>
+                <th>Description</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="services-tbody">
+              <tr>
+                <td colspan="4" class="text-center py-5">
+                  <div class="spinner-border text-primary" role="status"></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Service Modal -->
+  <div class="modal fade" id="serviceModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <form id="service-form">
+          <div class="modal-header">
+            <h5 class="modal-title fw-bold" id="service-modal-title">Configure Service</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label form-label-custom">Service Title</label>
+              <input type="text" id="s-title" class="form-control form-control-custom" placeholder="e.g. Cold Chain Logistics" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label form-label-custom">Description</label>
+              <textarea id="s-description" class="form-control form-control-custom" rows="3" placeholder="Describe the service offerings..." required></textarea>
+            </div>
+            <div class="mb-3">
+              <label class="form-label form-label-custom">FontAwesome Icon Class</label>
+              <input type="text" id="s-icon" class="form-control form-control-custom" placeholder="e.g. fa-snowflake" required>
+              <div class="form-text small">Use valid FA6 classes like fa-leaf, fa-snowflake, fa-globe, fa-vial.</div>
+            </div>
+            <div class="mb-3">
+              <label class="form-label form-label-custom">Service Cover Image Link (Optional)</label>
+              <input type="text" id="s-image" class="form-control form-control-custom" placeholder="https://unsplash.com/photo-...">
+            </div>
+
+            <!-- SEO -->
+            <div class="mt-4 pt-3 border-top">
+              <h6 class="fw-bold mb-3 text-gradient">SEO Meta Configs</h6>
+            </div>
+            <div class="mb-3">
+              <label class="form-label form-label-custom">Meta Title</label>
+              <input type="text" id="s-seoTitle" class="form-control form-control-custom" placeholder="Search result header title...">
+            </div>
+            <div class="mb-3">
+              <label class="form-label form-label-custom">Meta Description</label>
+              <textarea id="s-seoDescription" class="form-control form-control-custom" rows="2" placeholder="Search result snippet summary..."></textarea>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-premium btn-sm px-4">Save Service</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script type="module">
+    import { requireAuth } from './assets/js/admin-main.js?v=2.5';
+    import { getServices, saveService, deleteService } from '../firebase/services.js';
+    import { escapeHtml } from '../firebase/utils.js';
+
+    let allServices = [];
+    let selectedServiceId = null;
+    let serviceModalInstance = null;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Guard check
+      const user = await requireAuth(['Super Admin', 'Admin', 'Content Editor']);
+      if (!user) return;
+
+      serviceModalInstance = new bootstrap.Modal(document.getElementById('serviceModal'));
+
+      await loadServices();
+
+      // Show create
+      document.getElementById('btn-create-service').addEventListener('click', () => {
+        selectedServiceId = null;
+        document.getElementById('service-form').reset();
+        document.getElementById('service-modal-title').textContent = "Configure New Service";
+        serviceModalInstance.show();
+      });
+
+      // Submit form
+      document.getElementById('service-form').addEventListener('submit', saveServiceRecord);
+    });
+
+    async function loadServices() {
+      try {
+        allServices = await getServices();
+        renderTable();
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('services-tbody');
+      
+      if (!allServices.length) {
+        tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-muted">No services configured.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = allServices.map(s => {
+        const safeIcon = /^[a-z0-9\- ]+$/i.test(s.icon || '') ? s.icon : 'fa-prescription-bottle-medical';
+        const desc = String(s.description || '');
+        return `
+        <tr>
+          <td>
+            <div class="bg-light d-flex align-items-center justify-content-center rounded" style="width: 42px; height: 42px;">
+              <i class="fa-solid ${escapeHtml(safeIcon)} fs-5 text-primary"></i>
+            </div>
+          </td>
+          <td><strong>${escapeHtml(s.title)}</strong></td>
+          <td><span class="small text-muted">${escapeHtml(desc.slice(0, 80))}${desc.length > 80 ? '...' : ''}</span></td>
+          <td>
+            <button class="btn btn-action edit btn-edit-service" data-id="${escapeHtml(s.id)}"><i class="fa-solid fa-pencil"></i></button>
+            <button class="btn btn-action delete btn-delete-service" data-id="${escapeHtml(s.id)}"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `;
+      }).join('');
+
+      // Bind events
+      document.querySelectorAll('.btn-edit-service').forEach(btn => {
+        btn.addEventListener('click', () => editServiceModal(btn.getAttribute('data-id')));
+      });
+
+      document.querySelectorAll('.btn-delete-service').forEach(btn => {
+        btn.addEventListener('click', () => deleteServiceRecord(btn.getAttribute('data-id')));
+      });
+    }
+
+    function editServiceModal(id) {
+      selectedServiceId = id;
+      const s = allServices.find(serv => serv.id === id);
+      if (!s) return;
+
+      document.getElementById('service-modal-title').textContent = `Edit Service ${s.title}`;
+      document.getElementById('s-title').value = s.title;
+      document.getElementById('s-description').value = s.description;
+      document.getElementById('s-icon').value = s.icon;
+      document.getElementById('s-image').value = s.image || '';
+      document.getElementById('s-seoTitle').value = s.seoTitle || '';
+      document.getElementById('s-seoDescription').value = s.seoDescription || '';
+
+      serviceModalInstance.show();
+    }
+
+    async function saveServiceRecord(e) {
+      e.preventDefault();
+
+      const title = document.getElementById('s-title').value.trim();
+      const description = document.getElementById('s-description').value.trim();
+      const icon = document.getElementById('s-icon').value.trim();
+      const image = document.getElementById('s-image').value.trim();
+      const seoTitle = document.getElementById('s-seoTitle').value.trim();
+      const seoDescription = document.getElementById('s-seoDescription').value.trim();
+
+      const data = {
+        title,
+        description,
+        icon,
+        image,
+        seoTitle,
+        seoDescription
+      };
+
+      try {
+        Swal.fire({
+          title: 'Saving service card...',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        await saveService(selectedServiceId, data);
+        await loadServices();
+
+        serviceModalInstance.hide();
+        Swal.fire({ icon: 'success', title: 'Service Saved', timer: 1200 });
+
+      } catch (err) {
+        console.error(err);
+        Swal.fire({ icon: 'error', title: 'Save Failed' });
+      }
+    }
+
+    async function deleteServiceRecord(id) {
+      const confirm = await Swal.fire({
+        title: 'Delete Service Card?',
+        text: 'It will be removed from grid displays on the public catalogue.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#ef4444',
+        cancelButtonColor: '#64748b',
+        confirmButtonText: 'Yes, Delete'
+      });
+
+      if (!confirm.isConfirmed) return;
+
+      try {
+        await deleteService(id);
+        allServices = allServices.filter(s => s.id !== id);
+        renderTable();
+        Swal.fire({ icon: 'success', title: 'Deleted', timer: 1200 });
+      } catch (err) {
+        console.error(err);
+        Swal.fire({ icon: 'error', title: 'Deletion Failed' });
+      }
+    }
+  </script>
+</body>
+</html>

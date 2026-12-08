@@ -1,0 +1,488 @@
+rules_version = '2';
+
+// ===============================================================
+// Medicine Courier Pro - Cloud Firestore Security Rules
+// Project: medicine-courier-pro
+// ===============================================================
+//
+// BEFORE DEPLOYING:
+// Ensure your bootstrap administrator account has a document at:
+//   /users/{yourFirebaseAuthUid}
+// with:
+//   role: "Super Admin"
+//   status: "active"
+// Otherwise you will lock yourself out of the admin panel.
+//
+// ===============================================================
+// Assumed Data Model
+// ===============================================================
+//
+// Collection: users
+// Document ID: {uid} (Firebase Auth UID)
+// Fields:
+//   - uid: string (optional, must equal {uid} if present)
+//   - name / displayName: string (optional, <= 120 chars)
+//   - email: string (optional, <= 150 chars, valid email format)
+//   - photo / photoURL: string (optional, <= 1000 chars)
+//   - role: string (required, enum: 'Super Admin' | 'Admin' | 'Content Editor' | 'SEO Manager')
+//   - status: string (required, enum: 'active' | 'inactive')
+//   - createdAt: string | timestamp (optional, <= 40 chars if string, immutable on update)
+//   - updatedAt: string | timestamp (optional, <= 40 chars if string)
+//
+// Collection: services, countries, faq, testimonials, courierPartners, homepage
+// Document ID: {id} (slug or generated ID)
+// Fields:
+//   - Public marketing/catalogue content (<= 30 keys, field-typed and size-bounded)
+//   - Writable only by active Editor staff ('Super Admin', 'Admin', 'Content Editor')
+//
+// Collection: blogs
+// Document ID: {id} (slug-timestamp or slug)
+// Fields:
+//   - title: string (required, 1..300 chars)
+//   - slug: string (required, 1..200 chars)
+//   - status: string (required, enum: 'draft' | 'published')
+//   - category: string (optional, <= 100 chars)
+//   - description: string (optional, <= 2000 chars)
+//   - content: string (optional, <= 500000 chars HTML)
+//   - image: string (optional, <= 1000000 chars URL or size-capped data URL)
+//   - author: string (optional, <= 150 chars)
+//   - seoTitle: string (optional, <= 300 chars)
+//   - keywords: string (optional, <= 500 chars)
+//   - seoDescription: string (optional, <= 1000 chars)
+//   - createdAt: string | timestamp (optional, <= 40 chars if string, immutable on update)
+//   - updatedAt: string | timestamp (optional, <= 40 chars if string)
+//
+// Collection: seo
+// Document ID: {id} (page key, e.g. 'home', 'about', 'services', 'countries', 'blog', 'contact')
+// Fields:
+//   - Page SEO metadata (<= 20 keys: title, description, keywords, ogImage, canonicalUrl, schemaMarkup, timestamps)
+//   - Writable only by active SEO staff ('Super Admin', 'Admin', 'SEO Manager')
+//
+// Collection: settings
+// Document ID: {id} (e.g. 'config')
+// Fields:
+//   - Global site configuration & analytics/chat IDs (<= 30 keys)
+//   - Writable ONLY by active Admins ('Super Admin', 'Admin') to prevent script-ID injection
+//
+// Collection: tracking
+// Document ID: {id} (uppercase trackingNumber, e.g. 'MC-2026-123456')
+// Fields:
+//   - trackingNumber: string (required, 1..64 chars, immutable on update)
+//   - customer: string (required, 1..150 chars)
+//   - country: string (required, 1..80 chars)
+//   - status: string (required, enum: 'picked_up' | 'in_transit' | 'customs_clearance' | 'out_for_delivery' | 'delivered')
+//   - courier: string (optional, <= 100 chars)
+//   - expectedDelivery: string (optional, <= 40 chars)
+//   - timeline: list (optional, <= 200 log entries)
+//   - createdAt: string | timestamp (optional, <= 40 chars if string, immutable on update)
+//   - updatedAt: string | timestamp (optional, <= 40 chars if string)
+//
+// Collection: enquiries
+// Document ID: {id} (collision-safe ID, e.g. 'enq_{timestamp}_{rand}')
+// Fields (strict hasOnly whitelist):
+//   - name: string (required, 1..120 chars)
+//   - email: string (required, 1..150 chars, valid email regex)
+//   - phone: string (required, 1..30 chars)
+//   - country: string (required, 1..80 chars)
+//   - medicine: string (required, 1..1000 chars)
+//   - message: string (optional, <= 5000 chars)
+//   - prescription: string (optional, <= 1000 chars)
+//   - prescriptionPath: string (optional, <= 300 chars)
+//   - status: string (required, 'new' on create; enum on admin update)
+//   - createdAt: string (required, 1..40 chars ISO date string, immutable on update)
+//   - updatedAt: string (required, 1..40 chars ISO date string)
+//
+// Collection: subscribers
+// Document ID: {id} (collision-safe ID, e.g. 'sub_{timestamp}_{rand}')
+// Fields (strict hasOnly whitelist):
+//   - email: string (required, 1..150 chars, valid email regex)
+//   - createdAt: string (required, 1..40 chars ISO date string)
+//   - updatedAt: string (required, 1..40 chars ISO date string)
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function signedIn() {
+      return isAuthenticated();
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function reqString(d, field, max) {
+      return (field in d)
+        && (d[field] is string)
+        && d[field].size() > 0
+        && d[field].size() <= max;
+    }
+
+    function optString(d, field, max) {
+      return !(field in d)
+        || d[field] == null
+        || ((d[field] is string) && d[field].size() <= max);
+    }
+
+    function optNumber(d, field, minVal, maxVal) {
+      return !(field in d)
+        || d[field] == null
+        || (((d[field] is int) || (d[field] is float)) && d[field] >= minVal && d[field] <= maxVal);
+    }
+
+    function optList(d, field, maxSize) {
+      return !(field in d)
+        || d[field] == null
+        || ((d[field] is list) && d[field].size() <= maxSize);
+    }
+
+    function optTimestampOrString(d, field, max) {
+      return !(field in d)
+        || d[field] == null
+        || (d[field] is timestamp)
+        || ((d[field] is string) && d[field].size() <= max);
+    }
+
+    function isValidEmail(email) {
+      return (email is string)
+        && email.size() > 0
+        && email.size() <= 150
+        && email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$');
+    }
+
+    function createdAtImmutable() {
+      return !('createdAt' in resource.data)
+        || (('createdAt' in request.resource.data) && request.resource.data.createdAt == resource.data.createdAt);
+    }
+
+    // ---------- Role-Based Access Control (RBAC via /users/{uid}) ----------
+    function profilePath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    function hasRole(roles) {
+      return signedIn()
+        && exists(profilePath())
+        && get(profilePath()).data.status == 'active'
+        && (get(profilePath()).data.role in roles);
+    }
+
+    function isStaff() {
+      return hasRole(['Super Admin', 'Admin', 'Content Editor', 'SEO Manager']);
+    }
+
+    function isAdmin() {
+      return hasRole(['Super Admin', 'Admin']);
+    }
+
+    function isSuperAdmin() {
+      return hasRole(['Super Admin']);
+    }
+
+    function isEditor() {
+      return hasRole(['Super Admin', 'Admin', 'Content Editor']);
+    }
+
+    function isSeo() {
+      return hasRole(['Super Admin', 'Admin', 'SEO Manager']);
+    }
+
+    // ===============================================================
+    // Domain Validators (Used on BOTH create and update)
+    // ===============================================================
+
+    function isValidUser(d, uid) {
+      return d.keys().size() <= 10
+        && d.keys().hasOnly([
+          'uid', 'name', 'displayName', 'email', 'photo', 'photoURL',
+          'role', 'status', 'createdAt', 'updatedAt'
+        ])
+        && ('role' in d)
+        && (d.role in ['Super Admin', 'Admin', 'Content Editor', 'SEO Manager'])
+        && ('status' in d)
+        && (d.status in ['active', 'inactive'])
+        && (!('uid' in d) || ((d.uid is string) && d.uid == uid))
+        && optString(d, 'email', 150)
+        && (!('email' in d) || d.email == null || d.email == '' || isValidEmail(d.email))
+        && optString(d, 'name', 120)
+        && optString(d, 'displayName', 120)
+        && optString(d, 'photo', 1000)
+        && optString(d, 'photoURL', 1000)
+        && optTimestampOrString(d, 'createdAt', 40)
+        && optTimestampOrString(d, 'updatedAt', 40)
+        // Anti-self-lockout: Super Admin cannot demote or deactivate their own profile
+        && (uid != request.auth.uid || (d.role == 'Super Admin' && d.status == 'active'));
+    }
+
+    function isValidEditorContent(d) {
+      return d.keys().size() <= 30
+        && optString(d, 'title', 300)
+        && optString(d, 'slug', 200)
+        && optString(d, 'description', 20000)
+        && optString(d, 'icon', 100)
+        && optString(d, 'image', 1000000)
+        && optString(d, 'country', 120)
+        && optString(d, 'deliveryTime', 200)
+        && optString(d, 'banner', 1000000)
+        && optList(d, 'documents', 50)
+        && optList(d, 'pricing', 50)
+        && optList(d, 'faq', 50)
+        && optString(d, 'question', 500)
+        && optString(d, 'answer', 10000)
+        && optString(d, 'category', 100)
+        && optNumber(d, 'sortOrder', 0, 100000)
+        && optString(d, 'name', 150)
+        && optString(d, 'photo', 1000000)
+        && optString(d, 'review', 5000)
+        && optNumber(d, 'rating', 1, 5)
+        && optString(d, 'logo', 1000000)
+        && optString(d, 'website', 2000)
+        && optNumber(d, 'displayOrder', 0, 100000)
+        && optString(d, 'heroTitle', 300)
+        && optString(d, 'heroSubtitle', 1000)
+        && optString(d, 'heroImage', 1000000)
+        && optList(d, 'statistics', 20)
+        && optList(d, 'whyChooseUs', 20)
+        && optString(d, 'seoTitle', 300)
+        && optString(d, 'seoDescription', 1000)
+        && optTimestampOrString(d, 'createdAt', 40)
+        && optTimestampOrString(d, 'updatedAt', 40);
+    }
+
+    function isValidBlog(d) {
+      return d.keys().size() <= 25
+        && ('status' in d)
+        && (d.status in ['draft', 'published'])
+        && reqString(d, 'title', 300)
+        && reqString(d, 'slug', 200)
+        && optString(d, 'category', 100)
+        && optString(d, 'description', 2000)
+        && optString(d, 'content', 500000)
+        && optString(d, 'image', 1000000)
+        && optString(d, 'author', 150)
+        && optString(d, 'seoTitle', 300)
+        && optString(d, 'keywords', 500)
+        && optString(d, 'seoDescription', 1000)
+        && optTimestampOrString(d, 'createdAt', 40)
+        && optTimestampOrString(d, 'updatedAt', 40);
+    }
+
+    function isValidSeo(d) {
+      return d.keys().size() <= 20
+        && optString(d, 'title', 300)
+        && optString(d, 'description', 1000)
+        && optString(d, 'keywords', 1000)
+        && optString(d, 'ogImage', 1000000)
+        && optString(d, 'canonicalUrl', 2000)
+        && (
+          !('schemaMarkup' in d)
+          || d.schemaMarkup == null
+          || ((d.schemaMarkup is string) && d.schemaMarkup.size() <= 50000)
+          || ((d.schemaMarkup is map) && d.schemaMarkup.keys().size() <= 50)
+        )
+        && optTimestampOrString(d, 'createdAt', 40)
+        && optTimestampOrString(d, 'updatedAt', 40);
+    }
+
+    function isValidSettings(d) {
+      return d.keys().size() <= 30
+        && optString(d, 'logo', 1000000)
+        && optString(d, 'favicon', 1000000)
+        && optString(d, 'phone', 40)
+        && optString(d, 'whatsapp', 40)
+        && optString(d, 'email', 150)
+        && optString(d, 'address', 500)
+        && optString(d, 'facebook', 500)
+        && optString(d, 'instagram', 500)
+        && optString(d, 'linkedin', 500)
+        && optString(d, 'youtube', 500)
+        && optString(d, 'socialFacebook', 500)
+        && optString(d, 'socialInstagram', 500)
+        && optString(d, 'socialLinkedin', 500)
+        && optString(d, 'socialYoutube', 500)
+        && optString(d, 'footerText', 2000)
+        && optString(d, 'seoTitle', 300)
+        && optString(d, 'seoDescription', 1000)
+        && optString(d, 'seoKeywords', 1000)
+        && optString(d, 'googleTagManager', 64)
+        && optString(d, 'googleAnalytics', 64)
+        && optString(d, 'googleSearchConsole', 200)
+        && optString(d, 'tawkToPropertyId', 100)
+        && optTimestampOrString(d, 'createdAt', 40)
+        && optTimestampOrString(d, 'updatedAt', 40);
+    }
+
+    function isValidTracking(d) {
+      return d.keys().size() <= 20
+        && reqString(d, 'trackingNumber', 64)
+        && reqString(d, 'customer', 150)
+        && reqString(d, 'country', 80)
+        && ('status' in d)
+        && (d.status in ['picked_up', 'in_transit', 'customs_clearance', 'out_for_delivery', 'delivered'])
+        && optString(d, 'courier', 100)
+        && optString(d, 'expectedDelivery', 40)
+        && optList(d, 'timeline', 200)
+        && optTimestampOrString(d, 'createdAt', 40)
+        && optTimestampOrString(d, 'updatedAt', 40);
+    }
+
+    function isValidEnquiryFields(d) {
+      return hasOnlyAllowedFields([
+          'name', 'email', 'phone', 'country', 'medicine', 'message',
+          'prescription', 'prescriptionPath', 'status', 'createdAt', 'updatedAt'
+        ])
+        && reqString(d, 'name', 120)
+        && reqString(d, 'email', 150)
+        && isValidEmail(d.email)
+        && reqString(d, 'phone', 30)
+        && reqString(d, 'country', 80)
+        && reqString(d, 'medicine', 1000)
+        && optString(d, 'message', 5000)
+        && optString(d, 'prescription', 1000)
+        && optString(d, 'prescriptionPath', 300)
+        && reqString(d, 'createdAt', 40)
+        && reqString(d, 'updatedAt', 40);
+    }
+
+    function isValidEnquiryCreate(d) {
+      return isValidEnquiryFields(d)
+        && d.status == 'new';
+    }
+
+    function isValidEnquiryUpdate(newData, oldData) {
+      return ('status' in newData)
+        && (newData.status in ['new', 'contacted', 'processing', 'shipped', 'delivered', 'cancelled'])
+        && optTimestampOrString(newData, 'updatedAt', 40)
+        && (
+          newData.diff(oldData).affectedKeys().hasOnly(['status', 'updatedAt'])
+          || (isValidEnquiryFields(newData) && createdAtImmutable())
+        );
+    }
+
+    function isValidSubscriber(d) {
+      return hasOnlyAllowedFields(['email', 'createdAt', 'updatedAt'])
+        && reqString(d, 'email', 150)
+        && isValidEmail(d.email)
+        && reqString(d, 'createdAt', 40)
+        && reqString(d, 'updatedAt', 40);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // ---------- 1. Admin Users & RBAC Profiles ----------
+    match /users/{uid} {
+      allow get:    if isOwner(uid) || isAdmin();
+      allow list:   if isAdmin();
+      allow create: if isSuperAdmin() && isValidUser(request.resource.data, uid);
+      allow update: if isSuperAdmin() && isValidUser(request.resource.data, uid) && createdAtImmutable();
+      allow delete: if isSuperAdmin() && request.auth.uid != uid;
+    }
+
+    // ---------- 2. Public Website Content (Edited by Staff) ----------
+    match /services/{id} {
+      allow read:           if true;
+      allow create, update: if isEditor() && isValidEditorContent(request.resource.data);
+      allow delete:         if isEditor();
+    }
+
+    match /countries/{id} {
+      allow read:           if true;
+      allow create, update: if isEditor() && isValidEditorContent(request.resource.data);
+      allow delete:         if isEditor();
+    }
+
+    match /faq/{id} {
+      allow read:           if true;
+      allow create, update: if isEditor() && isValidEditorContent(request.resource.data);
+      allow delete:         if isEditor();
+    }
+
+    match /testimonials/{id} {
+      allow read:           if true;
+      allow create, update: if isEditor() && isValidEditorContent(request.resource.data);
+      allow delete:         if isEditor();
+    }
+
+    match /courierPartners/{id} {
+      allow read:           if true;
+      allow create, update: if isEditor() && isValidEditorContent(request.resource.data);
+      allow delete:         if isEditor();
+    }
+
+    match /homepage/{id} {
+      allow read:           if true;
+      allow create, update: if isEditor() && isValidEditorContent(request.resource.data);
+      allow delete:         if isEditor();
+    }
+
+    // ---------- Blogs (Published public, Drafts restricted to Staff) ----------
+    match /blogs/{id} {
+      allow read:   if resource.data.status == 'published' || isStaff();
+      allow create: if isEditor() && isValidBlog(request.resource.data);
+      allow update: if isEditor() && isValidBlog(request.resource.data) && createdAtImmutable();
+      allow delete: if isEditor();
+    }
+
+    // ---------- Page SEO Metadata ----------
+    match /seo/{id} {
+      allow read:           if true;
+      allow create, update: if isSeo() && isValidSeo(request.resource.data);
+      allow delete:         if isSeo();
+    }
+
+    // ---------- Global Website Settings (Admin-only writes) ----------
+    match /settings/{id} {
+      allow read:           if true;
+      allow create, update: if isAdmin() && isValidSettings(request.resource.data);
+      allow delete:         if isAdmin();
+    }
+
+    // ---------- 3. Shipment Tracking ----------
+    // Visitors can look up a single shipment by its tracking number (document ID),
+    // while bulk listing all shipments is restricted to active staff.
+    match /tracking/{id} {
+      allow get:    if true;
+      allow list:   if isStaff();
+      allow create: if isAdmin() && isValidTracking(request.resource.data);
+      allow update: if isAdmin()
+                    && isValidTracking(request.resource.data)
+                    && (!('trackingNumber' in resource.data) || request.resource.data.trackingNumber == resource.data.trackingNumber)
+                    && createdAtImmutable();
+      allow delete: if isAdmin();
+    }
+
+    // ---------- 4. Customer Enquiries (Contains PII & Medical Info) ----------
+    match /enquiries/{id} {
+      allow create:       if isValidEnquiryCreate(request.resource.data);
+      allow read, delete: if isAdmin();
+      allow update:       if isAdmin() && isValidEnquiryUpdate(request.resource.data, resource.data);
+    }
+
+    // ---------- 5. Newsletter Subscribers ----------
+    match /subscribers/{id} {
+      allow create:       if isValidSubscriber(request.resource.data);
+      allow read, delete: if isAdmin();
+      allow update:       if false;
+    }
+
+    // ---------- 6. Default Deny Catch-All ----------
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

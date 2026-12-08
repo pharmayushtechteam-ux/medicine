@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Settings Manager - Medicine Courier Pro</title>
+  
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+  <link href="assets/css/admin-style.css?v=2.5" rel="stylesheet">
+</head>
+<body>
+
+  <div class="admin-wrapper">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="dashboard.html" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+        <li><a href="enquiries.html" class="sidebar-link"><i class="fa-solid fa-circle-question"></i> Enquiries</a></li>
+        <li><a href="tracking.html" class="sidebar-link"><i class="fa-solid fa-route"></i> Shipment Tracking</a></li>
+        <li><a href="blogs.html" class="sidebar-link"><i class="fa-solid fa-file-pen"></i> Blog Manager</a></li>
+        <li><a href="countries.html" class="sidebar-link"><i class="fa-solid fa-earth-americas"></i> Countries Manager</a></li>
+        <li><a href="services.html" class="sidebar-link"><i class="fa-solid fa-briefcase-medical"></i> Service Manager</a></li>
+        <li><a href="faq.html" class="sidebar-link"><i class="fa-solid fa-list-check"></i> FAQ Manager</a></li>
+        <li><a href="settings.html" class="sidebar-link"><i class="fa-solid fa-sliders"></i> Settings</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link action-logout text-danger"><i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div><span class="text-muted small fw-bold">SYSTEM OPTIONS</span></div>
+        <div class="user-menu">
+          <img src="../assets/images/favicon.png" alt="Avatar" class="user-avatar">
+          <div>
+            <span class="user-name">...</span>
+            <span class="user-role">...</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="admin-content" style="max-width: 900px;">
+        <div class="page-title-box">
+          <h2 class="page-title">Global Website Settings</h2>
+        </div>
+
+        <form id="settings-form">
+          <!-- Corporate Contact info -->
+          <div class="card-form mb-4">
+            <h5 class="fw-bold mb-4 border-bottom pb-2 text-gradient"><i class="fa-solid fa-address-book me-2"></i> Corporate Contact Info</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Helpline Phone Number</label>
+                <input type="text" id="set-phone" class="form-control form-control-custom" required>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">WhatsApp Contact Link / Number</label>
+                <input type="text" id="set-whatsapp" class="form-control form-control-custom" required>
+              </div>
+              <div class="col-md-12">
+                <label class="form-label form-label-custom">Primary Contact Email</label>
+                <input type="email" id="set-email" class="form-control form-control-custom" required>
+              </div>
+              <div class="col-12">
+                <label class="form-label form-label-custom">Office Physical Address</label>
+                <textarea id="set-address" class="form-control form-control-custom" rows="2" required></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Brand Assets -->
+          <div class="card-form mb-4">
+            <h5 class="fw-bold mb-4 border-bottom pb-2 text-gradient"><i class="fa-solid fa-palette me-2"></i> Brand Assets</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Logo Image Upload</label>
+                <input type="file" id="set-logo-file" class="form-control form-control-custom" accept="image/*">
+                <div class="mt-2 text-center" id="logo-preview-block"></div>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Favicon Asset Upload</label>
+                <input type="file" id="set-favicon-file" class="form-control form-control-custom" accept="image/*">
+                <div class="mt-2 text-center" id="favicon-preview-block"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Social Links -->
+          <div class="card-form mb-4">
+            <h5 class="fw-bold mb-4 border-bottom pb-2 text-gradient"><i class="fa-solid fa-share-nodes me-2"></i> Social Profile Links</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Facebook Profile Link</label>
+                <input type="url" id="set-facebook" class="form-control form-control-custom">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Instagram Profile Link</label>
+                <input type="url" id="set-instagram" class="form-control form-control-custom">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">LinkedIn Page Link</label>
+                <input type="url" id="set-linkedin" class="form-control form-control-custom">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">YouTube Channel Link</label>
+                <input type="url" id="set-youtube" class="form-control form-control-custom">
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer Copy -->
+          <div class="card-form mb-4">
+            <h5 class="fw-bold mb-4 border-bottom pb-2 text-gradient"><i class="fa-solid fa-copyright me-2"></i> Footer Content</h5>
+            <div class="row g-3">
+              <div class="col-12">
+                <label class="form-label form-label-custom">About Text Summary (Footer)</label>
+                <textarea id="set-footerText" class="form-control form-control-custom" rows="3" required></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Website SEO Settings -->
+          <div class="card-form mb-4">
+            <h5 class="fw-bold mb-4 border-bottom pb-2 text-gradient"><i class="fa-solid fa-magnifying-glass me-2"></i> Website SEO Settings</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Global Meta Title Prefix/Suffix</label>
+                <input type="text" id="set-seoTitle" class="form-control form-control-custom" placeholder="e.g. Medicine Courier Pro">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Global Meta Keywords (comma separated)</label>
+                <input type="text" id="set-seoKeywords" class="form-control form-control-custom" placeholder="e.g. medicine courier, international shipping">
+              </div>
+              <div class="col-12">
+                <label class="form-label form-label-custom">Global Meta Description</label>
+                <textarea id="set-seoDescription" class="form-control form-control-custom" rows="2" placeholder="Describe your logistics service..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Third-Party Integration Keys -->
+          <div class="card-form mb-4">
+            <h5 class="fw-bold mb-4 border-bottom pb-2 text-gradient"><i class="fa-solid fa-server me-2"></i> Analytics & Tag Integrations</h5>
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Google Tag Manager ID</label>
+                <input type="text" id="set-gtm" class="form-control form-control-custom" placeholder="e.g. GTM-XXXXXXX">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Google Analytics Measurement ID</label>
+                <input type="text" id="set-analytics" class="form-control form-control-custom" placeholder="e.g. G-XXXXXXXXXX">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Google Search Console Key</label>
+                <input type="text" id="set-searchConsole" class="form-control form-control-custom" placeholder="Verification tag content value">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">Tawk.to Property ID (Optional)</label>
+                <input type="text" id="set-tawk" class="form-control form-control-custom" placeholder="e.g. 64a1b2c3d4e5f6a7b8c9d0e1/1h4abcde">
+              </div>
+            </div>
+          </div>
+
+          <div class="text-end mb-5">
+            <button type="submit" class="btn btn-premium px-5 py-3"><i class="fa-solid fa-floppy-disk me-2"></i> Save Configurations</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script type="module">
+    import { requireAuth } from './assets/js/admin-main.js?v=2.5';
+    import { getDocument, saveDocument } from '../firebase/firestore.js';
+    import { uploadFile } from '../firebase/storage.js';
+
+    let currentSettings = {};
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Guard Check (matches firestore.rules: settings/config writes require Admin or Super Admin)
+      const user = await requireAuth(['Super Admin', 'Admin']);
+      if (!user) return;
+
+      await loadSettings();
+
+      // Submit Form
+      document.getElementById('settings-form').addEventListener('submit', saveSettingsRecord);
+    });
+
+    function renderImagePreview(containerId, src, maxHeightPx) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+      if (!src || typeof src !== 'string') return;
+      let resolved = src.trim();
+      if (!resolved.startsWith('http') && !resolved.startsWith('data:') && !resolved.startsWith('../') && !resolved.startsWith('/')) {
+        resolved = '../' + resolved;
+      }
+      const img = document.createElement('img');
+      img.src = resolved;
+      img.alt = 'Asset preview';
+      img.className = 'rounded border p-2 bg-light';
+      img.style.maxHeight = `${maxHeightPx}px`;
+      container.appendChild(img);
+    }
+
+    async function loadSettings() {
+      try {
+        currentSettings = await getDocument('settings', 'config') || {};
+
+        // Populate inputs
+        document.getElementById('set-phone').value = currentSettings.phone || '';
+        document.getElementById('set-whatsapp').value = currentSettings.whatsapp || '';
+        document.getElementById('set-email').value = currentSettings.email || '';
+        document.getElementById('set-address').value = currentSettings.address || '';
+        document.getElementById('set-facebook').value = currentSettings.facebook || currentSettings.socialFacebook || '';
+        document.getElementById('set-instagram').value = currentSettings.instagram || currentSettings.socialInstagram || '';
+        document.getElementById('set-linkedin').value = currentSettings.linkedin || currentSettings.socialLinkedin || '';
+        document.getElementById('set-youtube').value = currentSettings.youtube || currentSettings.socialYoutube || '';
+        document.getElementById('set-footerText').value = currentSettings.footerText || '';
+        document.getElementById('set-seoTitle').value = currentSettings.seoTitle || '';
+        document.getElementById('set-seoDescription').value = currentSettings.seoDescription || '';
+        document.getElementById('set-seoKeywords').value = currentSettings.seoKeywords || '';
+        document.getElementById('set-gtm').value = currentSettings.googleTagManager || '';
+        document.getElementById('set-analytics').value = currentSettings.googleAnalytics || '';
+        document.getElementById('set-searchConsole').value = currentSettings.googleSearchConsole || '';
+        document.getElementById('set-tawk').value = currentSettings.tawkToPropertyId || '';
+
+        renderImagePreview('logo-preview-block', currentSettings.logo, 80);
+        renderImagePreview('favicon-preview-block', currentSettings.favicon, 48);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function saveSettingsRecord(e) {
+      e.preventDefault();
+
+      const phone = document.getElementById('set-phone').value.trim();
+      const whatsapp = document.getElementById('set-whatsapp').value.trim();
+      const email = document.getElementById('set-email').value.trim();
+      const address = document.getElementById('set-address').value.trim();
+      const facebook = document.getElementById('set-facebook').value.trim();
+      const instagram = document.getElementById('set-instagram').value.trim();
+      const linkedin = document.getElementById('set-linkedin').value.trim();
+      const youtube = document.getElementById('set-youtube').value.trim();
+      const footerText = document.getElementById('set-footerText').value.trim();
+
+      const seoTitle = document.getElementById('set-seoTitle').value.trim();
+      const seoDescription = document.getElementById('set-seoDescription').value.trim();
+      const seoKeywords = document.getElementById('set-seoKeywords').value.trim();
+      const googleTagManager = document.getElementById('set-gtm').value.trim();
+      const googleAnalytics = document.getElementById('set-analytics').value.trim();
+      const googleSearchConsole = document.getElementById('set-searchConsole').value.trim();
+      const tawkToPropertyId = document.getElementById('set-tawk').value.trim();
+
+      if (googleTagManager && !/^GTM-[A-Z0-9]{4,12}$/.test(googleTagManager)) {
+        Swal.fire({ icon: 'warning', title: 'Invalid GTM ID', text: 'Expected format: GTM-XXXXXXX' });
+        return;
+      }
+      if (googleAnalytics && !/^(G-[A-Z0-9]{4,15}|UA-\d{4,10}-\d{1,4})$/.test(googleAnalytics)) {
+        Swal.fire({ icon: 'warning', title: 'Invalid Analytics ID', text: 'Expected format: G-XXXXXXXXXX' });
+        return;
+      }
+      if (tawkToPropertyId && !/^[a-f0-9]{24}(\/[a-z0-9]{6,12})?$/i.test(tawkToPropertyId)) {
+        Swal.fire({ icon: 'warning', title: 'Invalid Tawk.to ID', text: 'Expected 24-character hex property ID (optionally /widgetId).' });
+        return;
+      }
+
+      const logoFile = document.getElementById('set-logo-file').files[0];
+      const favFile = document.getElementById('set-favicon-file').files[0];
+
+      try {
+        Swal.fire({
+          title: 'Saving configurations...',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        let logoUrl = currentSettings.logo || '';
+        if (logoFile) {
+          logoUrl = await uploadFile(logoFile, 'gallery');
+        }
+
+        let favUrl = currentSettings.favicon || '';
+        if (favFile) {
+          favUrl = await uploadFile(favFile, 'gallery');
+        }
+
+        const settingsData = {
+          logo: logoUrl,
+          favicon: favUrl,
+          phone,
+          whatsapp,
+          email,
+          address,
+          facebook,
+          instagram,
+          linkedin,
+          youtube,
+          footerText,
+          seoTitle,
+          seoDescription,
+          seoKeywords,
+          googleTagManager,
+          googleAnalytics,
+          googleSearchConsole,
+          tawkToPropertyId
+        };
+
+        await saveDocument('settings', 'config', settingsData, false);
+        try { localStorage.setItem('mc_cached_settings', JSON.stringify(settingsData)); } catch (err) {}
+
+        await loadSettings();
+
+        Swal.fire({
+          icon: 'success',
+          title: 'Settings Saved Successfully!',
+          confirmButtonColor: '#1abc9c',
+          timer: 1500
+        });
+      } catch (err) {
+        console.error(err);
+        Swal.fire({ icon: 'error', title: 'Save Failed', text: err.message || 'Could not save settings.' });
+      }
+    }
+  </script>
+</body>
+</html>

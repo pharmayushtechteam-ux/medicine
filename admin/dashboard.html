@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Admin Dashboard - Medicine Courier Pro</title>
+  
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+
+  <!-- Bootstrap 5 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <!-- SweetAlert2 CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+
+  <link href="assets/css/admin-style.css?v=2.5" rel="stylesheet">
+</head>
+<body>
+
+  <div class="admin-wrapper">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+      </div>
+      
+      <ul class="sidebar-menu">
+        <li><a href="dashboard.html" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+        <li><a href="enquiries.html" class="sidebar-link"><i class="fa-solid fa-circle-question"></i> Enquiries</a></li>
+        <li><a href="tracking.html" class="sidebar-link"><i class="fa-solid fa-route"></i> Shipment Tracking</a></li>
+        <li><a href="blogs.html" class="sidebar-link"><i class="fa-solid fa-file-pen"></i> Blog Manager</a></li>
+        <li><a href="countries.html" class="sidebar-link"><i class="fa-solid fa-earth-americas"></i> Countries Manager</a></li>
+        <li><a href="services.html" class="sidebar-link"><i class="fa-solid fa-briefcase-medical"></i> Service Manager</a></li>
+        <li><a href="faq.html" class="sidebar-link"><i class="fa-solid fa-list-check"></i> FAQ Manager</a></li>
+        <li><a href="settings.html" class="sidebar-link"><i class="fa-solid fa-sliders"></i> Settings</a></li>
+      </ul>
+
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link action-logout text-danger"><i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Body -->
+    <main class="admin-main">
+      <!-- Top header bar -->
+      <header class="admin-header">
+        <div>
+          <span class="text-muted small fw-bold">OPERATIONS CENTER</span>
+        </div>
+        <div class="user-menu dropdown">
+          <button class="btn btn-link text-dark dropdown-toggle d-flex align-items-center border-0 p-0 text-decoration-none" type="button" data-bs-toggle="dropdown">
+            <img src="../assets/images/favicon.png" alt="Avatar" class="user-avatar">
+            <div class="text-start">
+              <span class="user-name">Loading User...</span>
+              <span class="user-role">Loading Role...</span>
+            </div>
+          </button>
+          <ul class="dropdown-menu dropdown-menu-end">
+            <li><a class="dropdown-item action-logout text-danger" href="#"><i class="fa-solid fa-arrow-right-from-bracket me-2"></i> Log Out</a></li>
+          </ul>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="admin-content">
+        <div class="page-title-box">
+          <h2 class="page-title">Operations Dashboard</h2>
+        </div>
+
+        <!-- Stats Counters -->
+        <div class="row g-4 mb-5">
+          <div class="col-sm-6 col-lg-3">
+            <div class="card-counter">
+              <div>
+                <div class="counter-value" id="stat-enquiries">0</div>
+                <div class="counter-label">Total Enquiries</div>
+              </div>
+              <div class="counter-icon primary"><i class="fa-solid fa-envelope-open-text"></i></div>
+            </div>
+          </div>
+          
+          <div class="col-sm-6 col-lg-3">
+            <div class="card-counter">
+              <div>
+                <div class="counter-value text-warning" id="stat-pending-enquiries">0</div>
+                <div class="counter-label">Pending Enquiries</div>
+              </div>
+              <div class="counter-icon warning"><i class="fa-solid fa-hourglass-start"></i></div>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-lg-3">
+            <div class="card-counter">
+              <div>
+                <div class="counter-value text-info" id="stat-tracking">0</div>
+                <div class="counter-label">Active Shipments</div>
+              </div>
+              <div class="counter-icon secondary"><i class="fa-solid fa-truck-ramp-box"></i></div>
+            </div>
+          </div>
+
+          <div class="col-sm-6 col-lg-3">
+            <div class="card-counter">
+              <div>
+                <div class="counter-value text-success" id="stat-blogs">0</div>
+                <div class="counter-label">Total Blogs</div>
+              </div>
+              <div class="counter-icon danger"><i class="fa-solid fa-file-pen"></i></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row g-4">
+          <!-- Recent Enquiries -->
+          <div class="col-lg-8">
+            <div class="table-responsive-custom">
+              <div class="p-4 border-bottom bg-light d-flex justify-content-between align-items-center">
+                <h5 class="fw-bold mb-0"><i class="fa-solid fa-inbox text-primary me-2"></i> Recent Enquiries</h5>
+                <a href="enquiries.html" class="btn btn-sm btn-outline-primary px-3">View All Enquiries</a>
+              </div>
+              <table class="table table-admin">
+                <thead>
+                  <tr>
+                    <th>Customer</th>
+                    <th>Destination</th>
+                    <th>Medicine</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="recent-enquiries-rows">
+                  <tr>
+                    <td colspan="5" class="text-center py-4 text-muted">Loading recent entries...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Quick Actions & General Stats -->
+          <div class="col-lg-4">
+            <div class="card border-0 shadow-sm p-4 mb-4">
+              <h5 class="fw-bold mb-3">Quick Navigation</h5>
+              <div class="d-flex flex-column gap-2">
+                <a href="tracking.html" class="btn btn-outline-primary text-start p-3 fw-bold"><i class="fa-solid fa-square-plus me-2"></i> Create Tracking Log</a>
+                <a href="blogs.html" class="btn btn-outline-primary text-start p-3 fw-bold"><i class="fa-solid fa-feather-pointed me-2"></i> Write New Blog</a>
+                <a href="countries.html" class="btn btn-outline-primary text-start p-3 fw-bold"><i class="fa-solid fa-plus-minus me-2"></i> Configure Countries</a>
+              </div>
+            </div>
+            
+            <div class="card border-0 shadow-sm p-4 text-center">
+              <h5 class="fw-bold mb-2">Public Site Preview</h5>
+              <p class="text-muted small">Open the public site in a new browser tab to check modifications.</p>
+              <a href="../index.html" target="_blank" class="btn btn-premium py-2 mt-2">Open Web App <i class="fa-solid fa-up-right-from-square ms-2"></i></a>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script type="module">
+    import { requireAuth, loadDashboardStats } from './assets/js/admin-main.js?v=2.5';
+    import { formatDate, escapeHtml } from '../firebase/utils.js';
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Run security guard
+      const user = await requireAuth();
+      if (!user) return;
+
+      // Load Statistics counters
+      const { enquiries, isAdminRole } = await loadDashboardStats();
+
+      // Render recent 5 enquiries
+      const recentRows = document.getElementById('recent-enquiries-rows');
+      if (!isAdminRole) {
+        recentRows.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">Enquiry logs are restricted to Admin accounts.</td></tr>';
+        return;
+      }
+
+      const recent = enquiries.slice(0, 5);
+
+      if (!recent.length) {
+        recentRows.innerHTML = '<tr><td colspan="5" class="text-center py-4 text-muted">No enquiries submitted yet.</td></tr>';
+        return;
+      }
+
+      recentRows.innerHTML = recent.map(enq => {
+        let badgeColor = 'bg-secondary';
+        if (enq.status === 'new') badgeColor = 'bg-danger';
+        else if (enq.status === 'contacted') badgeColor = 'bg-primary';
+        else if (enq.status === 'processing') badgeColor = 'bg-info text-dark';
+        else if (enq.status === 'shipped') badgeColor = 'bg-warning text-dark';
+        else if (enq.status === 'delivered') badgeColor = 'bg-success';
+
+        return `
+          <tr>
+            <td>
+              <strong class="d-block">${escapeHtml(enq.name)}</strong>
+              <span class="text-muted small">${escapeHtml(enq.phone)}</span>
+            </td>
+            <td><strong>${escapeHtml(enq.country)}</strong></td>
+            <td><span class="text-muted small">${escapeHtml(enq.medicine)}</span></td>
+            <td><span class="badge ${badgeColor}">${escapeHtml(String(enq.status || '').toUpperCase())}</span></td>
+            <td>
+              <a href="enquiries.html?view=${encodeURIComponent(enq.id)}" class="btn btn-action view"><i class="fa-solid fa-eye"></i></a>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Blog Editor - Medicine Courier Pro</title>
+  
+  <link rel="icon" type="image/png" href="../assets/images/favicon.png">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css" rel="stylesheet">
+  <link href="assets/css/admin-style.css?v=2.5" rel="stylesheet">
+  
+  <!-- CKEditor 5 CDN -->
+  <script src="https://cdn.ckeditor.com/ckeditor5/41.1.0/classic/ckeditor.js"></script>
+  <style>
+    .ck-editor__editable {
+      min-height: 380px !important;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-wrapper">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <img src="../assets/images/logo.png" alt="Logo" class="sidebar-logo">
+      </div>
+      <ul class="sidebar-menu">
+        <li><a href="dashboard.html" class="sidebar-link"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+        <li><a href="enquiries.html" class="sidebar-link"><i class="fa-solid fa-circle-question"></i> Enquiries</a></li>
+        <li><a href="tracking.html" class="sidebar-link"><i class="fa-solid fa-route"></i> Shipment Tracking</a></li>
+        <li><a href="blogs.html" class="sidebar-link active"><i class="fa-solid fa-file-pen"></i> Blog Manager</a></li>
+        <li><a href="countries.html" class="sidebar-link"><i class="fa-solid fa-earth-americas"></i> Countries Manager</a></li>
+        <li><a href="services.html" class="sidebar-link"><i class="fa-solid fa-briefcase-medical"></i> Service Manager</a></li>
+        <li><a href="faq.html" class="sidebar-link"><i class="fa-solid fa-list-check"></i> FAQ Manager</a></li>
+        <li><a href="settings.html" class="sidebar-link"><i class="fa-solid fa-sliders"></i> Settings</a></li>
+      </ul>
+      <div class="sidebar-footer">
+        <a href="#" class="sidebar-link action-logout text-danger"><i class="fa-solid fa-arrow-right-from-bracket text-danger"></i> Sign Out</a>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <div><span class="text-muted small fw-bold">MARKETING CENTER</span></div>
+        <div class="user-menu">
+          <img src="../assets/images/favicon.png" alt="Avatar" class="user-avatar">
+          <div>
+            <span class="user-name">...</span>
+            <span class="user-role">...</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <div class="page-title-box">
+          <h2 class="page-title" id="editor-page-title">Write Blog Post</h2>
+          <div>
+            <a href="blogs.html" class="btn btn-secondary btn-sm me-2"><i class="fa-solid fa-arrow-left me-1"></i> Back to List</a>
+          </div>
+        </div>
+
+        <!-- Form Card -->
+        <div class="card border-0 shadow-sm p-4 mb-4">
+          <form id="blog-form">
+            <div class="row g-3">
+              <!-- General Info -->
+              <div class="col-md-5">
+                <label class="form-label form-label-custom">Article Title</label>
+                <input type="text" id="blog-title" class="form-control form-control-custom" placeholder="e.g. Navigating US Customs..." required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label form-label-custom">Custom URL Slug</label>
+                <input type="text" id="blog-slug" class="form-control form-control-custom" placeholder="e.g. navigate-us-customs">
+              </div>
+              <div class="col-md-3">
+                <label class="form-label form-label-custom">Category</label>
+                <select id="blog-category" class="form-select form-control-custom" required>
+                  <option value="Cold Chain">Cold Chain</option>
+                  <option value="Customs Clearance">Customs Clearance</option>
+                  <option value="Ayurvedic">Ayurvedic</option>
+                  <option value="Logistics Tips">Logistics Tips</option>
+                </select>
+              </div>
+              <div class="col-12">
+                <label class="form-label form-label-custom">Short Summary / Description</label>
+                <input type="text" id="blog-description" class="form-control form-control-custom" placeholder="Brief 1-2 sentence description for grids..." required>
+              </div>
+              <div class="col-12">
+                <label class="form-label form-label-custom">Featured Cover Image</label>
+                <div class="row g-2">
+                  <div class="col-md-6">
+                    <input type="file" id="blog-image-file" class="form-control form-control-custom" accept="image/*">
+                    <div class="form-text small">Upload an image file (converted to base64)</div>
+                  </div>
+                  <div class="col-md-6">
+                    <input type="url" id="blog-image-url" class="form-control form-control-custom" placeholder="Or paste image URL (e.g. https://...)">
+                    <div class="form-text small">Direct link to an image online</div>
+                  </div>
+                </div>
+                <div class="mt-2" id="blog-image-preview-block"></div>
+              </div>
+              <div class="col-12">
+                <label class="form-label form-label-custom">Article Content (HTML supported)</label>
+                <textarea id="blog-content" class="form-control form-control-custom" rows="8" placeholder="Write your detailed content here..."></textarea>
+              </div>
+
+              <!-- SEO Meta Configs -->
+              <div class="col-12 mt-4 pt-3 border-top">
+                <h6 class="fw-bold mb-3 text-gradient"><i class="fa-solid fa-search me-2"></i> SEO Metadata Options</h6>
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">SEO Meta Title</label>
+                <input type="text" id="blog-seo-title" class="form-control form-control-custom" placeholder="Title for browser search results...">
+              </div>
+              <div class="col-md-6">
+                <label class="form-label form-label-custom">SEO Meta Keywords</label>
+                <input type="text" id="blog-keywords" class="form-control form-control-custom" placeholder="e.g. cold chain, shipping, insulin">
+              </div>
+              <div class="col-12">
+                <label class="form-label form-label-custom">SEO Meta Description</label>
+                <textarea id="blog-seo-description" class="form-control form-control-custom" rows="2" placeholder="Search engines summary snippet..."></textarea>
+              </div>
+
+              <div class="col-md-6 mt-3">
+                <label class="form-label form-label-custom">Publication Status</label>
+                <select id="blog-status" class="form-select form-control-custom" required>
+                  <option value="draft">Draft Mode</option>
+                  <option value="published">Publish Instantly</option>
+                </select>
+              </div>
+              <div class="col-md-6 mt-3">
+                <label class="form-label form-label-custom">Author Name</label>
+                <input type="text" id="blog-author" class="form-control form-control-custom" placeholder="e.g. Dr. Sarah Mitchell">
+              </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="d-flex justify-content-end mt-4 pt-3 border-top gap-2">
+              <a href="blogs.html" class="btn btn-secondary px-4 py-2">Cancel</a>
+              <button type="submit" class="btn btn-premium px-5 py-2">Save Article</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script type="module">
+    import { requireAuth } from './assets/js/admin-main.js?v=2.5';
+    import { getBlogById, createBlog, updateBlog } from '../firebase/blogs.js';
+    import { uploadFile } from '../firebase/storage.js';
+    import { formatDate, generateSlug } from '../firebase/utils.js';
+
+    let selectedBlogId = null;
+    let currentImageSrc = '';
+    let editorInstance = null;
+    let isSlugManuallyEdited = false;
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      // Role protection
+      const user = await requireAuth(['Super Admin', 'Admin', 'Content Editor']);
+      if (!user) return;
+
+      // Initialize CKEditor
+      try {
+        editorInstance = await ClassicEditor.create(document.querySelector('#blog-content'), {
+          toolbar: [
+            'heading', '|',
+            'bold', 'italic', 'link', 'insertTable', '|',
+            'bulletedList', 'numberedList', '|',
+            'undo', 'redo'
+          ]
+        });
+      } catch (err) {
+        console.error("CKEditor initialization failed:", err);
+      }
+
+      // Slug Auto-generation listeners
+      const titleInput = document.getElementById('blog-title');
+      const slugInput = document.getElementById('blog-slug');
+
+      titleInput.addEventListener('input', () => {
+        if (!isSlugManuallyEdited) {
+          slugInput.value = generateSlug(titleInput.value);
+        }
+      });
+
+      slugInput.addEventListener('input', () => {
+        isSlugManuallyEdited = true;
+        slugInput.value = slugInput.value
+          .toLowerCase()
+          .replace(/\s+/g, '-')
+          .replace(/[^\w\-]+/g, '');
+      });
+
+      // Parse Query Parameters to check for Edit Mode
+      const params = new URLSearchParams(window.location.search);
+      const blogId = params.get('id');
+
+      if (blogId) {
+        selectedBlogId = blogId;
+        await loadBlogDetails(blogId);
+      } else {
+        selectedBlogId = null;
+        isSlugManuallyEdited = false;
+      }
+
+      // Form Submit
+      document.getElementById('blog-form').addEventListener('submit', saveBlogRecord);
+    });
+
+    async function loadBlogDetails(id) {
+      try {
+        Swal.fire({
+          title: 'Fetching article...',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        const b = await getBlogById(id);
+        Swal.close();
+
+        if (!b) {
+          Swal.fire({
+            icon: 'error',
+            title: 'Article Not Found',
+            text: 'The article you are trying to edit does not exist.'
+          }).then(() => {
+            window.location.href = 'blogs.html';
+          });
+          return;
+        }
+
+        currentImageSrc = b.image || '';
+        isSlugManuallyEdited = true;
+
+        document.getElementById('editor-page-title').textContent = "Edit Blog Post";
+        document.getElementById('blog-title').value = b.title || '';
+        document.getElementById('blog-slug').value = b.slug || '';
+        document.getElementById('blog-category').value = b.category || 'Cold Chain';
+        document.getElementById('blog-description').value = b.description || '';
+        
+        if (editorInstance) {
+          editorInstance.setData(b.content || '');
+        } else {
+          document.getElementById('blog-content').value = b.content || '';
+        }
+        
+        document.getElementById('blog-status').value = b.status || 'draft';
+        document.getElementById('blog-author').value = b.author || 'Editorial Team';
+
+        document.getElementById('blog-seo-title').value = b.seoTitle || '';
+        document.getElementById('blog-keywords').value = b.keywords || '';
+        document.getElementById('blog-seo-description').value = b.seoDescription || '';
+        document.getElementById('blog-image-url').value = (b.image && !b.image.startsWith('data:')) ? b.image : '';
+
+        const previewBlock = document.getElementById('blog-image-preview-block');
+        previewBlock.innerHTML = '';
+        if (b.image && (/^https?:\/\//i.test(b.image) || /^data:image\//i.test(b.image))) {
+          const img = document.createElement('img');
+          img.src = b.image;
+          img.alt = 'Cover preview';
+          img.className = 'img-fluid rounded border mt-2';
+          img.style.maxHeight = '150px';
+          previewBlock.appendChild(img);
+        }
+      } catch (err) {
+        console.error("Error loading blog details:", err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Fetch Failed',
+          text: err.message || 'Unable to retrieve article details.'
+        });
+      }
+    }
+
+    async function saveBlogRecord(e) {
+      e.preventDefault();
+
+      const title = document.getElementById('blog-title').value.trim();
+      const slug = document.getElementById('blog-slug').value.trim() || generateSlug(title);
+      const category = document.getElementById('blog-category').value;
+      const description = document.getElementById('blog-description').value.trim();
+      const content = editorInstance ? editorInstance.getData() : document.getElementById('blog-content').value.trim();
+      const status = document.getElementById('blog-status').value;
+      const author = document.getElementById('blog-author').value.trim() || 'Editorial Team';
+
+      if (!content || content.trim() === '' || content === '<p>&nbsp;</p>') {
+        Swal.fire({
+          icon: 'warning',
+          title: 'Required Field',
+          text: 'Article content cannot be empty.',
+          confirmButtonColor: '#1abc9c'
+        });
+        return;
+      }
+
+      // SEO
+      const seoTitle = document.getElementById('blog-seo-title').value.trim();
+      const keywords = document.getElementById('blog-keywords').value.trim();
+      const seoDescription = document.getElementById('blog-seo-description').value.trim();
+
+      const imageFile = document.getElementById('blog-image-file').files[0];
+      const imageUrlInput = document.getElementById('blog-image-url').value.trim();
+
+      try {
+        Swal.fire({
+          title: 'Saving article content...',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+
+        let imageUrl = currentImageSrc;
+        if (imageFile) {
+          imageUrl = await uploadFile(imageFile, 'blogs');
+        } else if (imageUrlInput) {
+          imageUrl = imageUrlInput;
+        }
+
+        const blogData = {
+          title,
+          slug,
+          category,
+          description,
+          content,
+          image: imageUrl,
+          status,
+          author,
+          seoTitle,
+          keywords,
+          seoDescription
+        };
+
+        if (selectedBlogId) {
+          await updateBlog(selectedBlogId, blogData);
+        } else {
+          await createBlog(blogData);
+        }
+
+        Swal.close();
+
+        await Swal.fire({
+          icon: 'success',
+          title: 'Article Saved',
+          text: 'Redirecting back to articles manager...',
+          confirmButtonColor: '#1abc9c',
+          timer: 1500,
+          showConfirmButton: false
+        });
+
+        window.location.href = 'blogs.html';
+
+      } catch (err) {
+        console.error("Save error:", err);
+        Swal.fire({
+          icon: 'error',
+          title: 'Save Failed',
+          text: err.message || 'An error occurred while saving the article.'
+        });
+      }
+    }
+  </script>
+</body>
+</html>
